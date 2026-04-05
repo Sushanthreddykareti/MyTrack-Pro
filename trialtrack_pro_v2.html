@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TrialTrack Pro — Clinical Operations Tracker</title>
+<style>
+/* ====================================================
+   HOW TO CUSTOMISE THIS FILE — READ THIS FIRST!
+   ====================================================
+
+   STEP 1 — Change your name / role / organisation
+   Search for: "YOUR NAME HERE"  → replace with your name
+   Search for: "Clinical Research Associate" → replace with your job title
+   Search for: "TrialTrack Pro" → replace with your preferred app name
+
+   STEP 2 — Change the list of studies
+   Search for: const STUDIES =
+   Replace the study names inside the [ ] brackets
+
+   STEP 3 — Change the list of sites
+   Search for: const SITES =
+   Replace site names inside the [ ] brackets
+
+   STEP 4 — Change the list of team members / owners
+   Search for: const OWNERS =
+   Replace with your colleagues' names
+
+   STEP 5 — Save the file (Ctrl+S on Windows, Cmd+S on Mac)
+   Then just double-click the file to open it in your browser!
+
+   ==================================================== */
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;font-size:13px;color:#1a1a1a;line-height:1.5;background:#f5f5f0}
+.app{display:flex;min-height:100vh}
+.sidebar{width:220px;flex-shrink:0;background:#fff;border-right:1px solid #e8e8e0;display:flex;flex-direction:column}
+.sb-brand{padding:16px;border-bottom:1px solid #e8e8e0}
+.sb-brand-name{font-size:15px;font-weight:600;color:#185FA5;letter-spacing:-.2px}
+.sb-brand-tag{font-size:10px;color:#888;margin-top:2px;letter-spacing:.3px;text-transform:uppercase}
+.sb-user{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid #e8e8e0}
+.avatar{width:30px;height:30px;border-radius:50%;background:#dbeafe;color:#1e40af;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sb-user-name{font-size:12px;font-weight:600}
+.sb-user-role{font-size:10px;color:#888}
+.sb-section-label{font-size:10px;font-weight:600;color:#aaa;padding:10px 14px 4px;text-transform:uppercase;letter-spacing:.5px}
+.nav-link{display:flex;align-items:center;gap:9px;padding:7px 14px;font-size:12px;cursor:pointer;color:#666;border-left:2px solid transparent;transition:all .12s}
+.nav-link:hover{color:#1a1a1a;background:#f9f9f6}
+.nav-link.active{color:#185FA5;font-weight:600;border-left-color:#185FA5;background:#eff6ff}
+.nav-dot{width:7px;height:7px;border-radius:50%;background:#ddd;flex-shrink:0}
+.nav-dot.red{background:#dc2626}.nav-dot.amber{background:#d97706}.nav-dot.green{background:#16a34a}.nav-dot.blue{background:#2563eb}.nav-dot.purple{background:#7c3aed}.nav-dot.teal{background:#0d9488}
+.nav-pill{margin-left:auto;font-size:10px;font-weight:600;padding:1px 6px;border-radius:8px;background:#fee2e2;color:#991b1b}
+.sb-footer{margin-top:auto;padding:12px 14px;border-top:1px solid #e8e8e0;display:flex;flex-direction:column;gap:6px}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.topbar{background:#fff;border-bottom:1px solid #e8e8e0;padding:10px 18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.page-title{font-size:14px;font-weight:600;flex:1;min-width:100px}
+.search-wrap{position:relative}
+.search-input{padding:5px 8px 5px 28px;font-size:12px;border:1px solid #e8e8e0;border-radius:6px;background:#f9f9f6;color:#1a1a1a;font-family:inherit;outline:none;width:170px}
+.search-input:focus{border-color:#378ADD}
+.search-icon{position:absolute;left:8px;top:6px;width:13px;height:13px;color:#aaa;pointer-events:none}
+select{font-size:12px;border:1px solid #e8e8e0;border-radius:6px;padding:5px 8px;background:#f9f9f6;color:#1a1a1a;font-family:inherit;outline:none;cursor:pointer}
+select:focus{border-color:#378ADD}
+.btn{font-size:12px;font-weight:500;border:1px solid #e8e8e0;border-radius:6px;padding:5px 12px;background:#fff;color:#1a1a1a;cursor:pointer;font-family:inherit;transition:background .12s;white-space:nowrap}
+.btn:hover{background:#f5f5f0}
+.btn-primary{background:#185FA5;color:#fff;border-color:#185FA5}
+.btn-primary:hover{background:#0C447C}
+.btn-sm{padding:3px 8px;font-size:11px}
+.btn-danger{color:#dc2626;border-color:#fecaca}
+.btn-danger:hover{background:#fef2f2}
+.view-tabs{display:flex;border:1px solid #e8e8e0;border-radius:6px;overflow:hidden}
+.vtab{font-size:11px;padding:4px 11px;cursor:pointer;border:none;background:#fff;color:#666;font-family:inherit;border-right:1px solid #e8e8e0;transition:all .12s}
+.vtab:last-child{border-right:none}
+.vtab.active{background:#185FA5;color:#fff}
+.vtab:not(.active):hover{background:#f5f5f0}
+.content{flex:1;overflow-y:auto;padding:18px}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.metric{background:#fff;border:1px solid #e8e8e0;border-radius:10px;padding:14px;cursor:pointer}
+.metric:hover{border-color:#aaa}
+.metric-label{font-size:10px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.metric-value{font-size:26px;font-weight:600;line-height:1}
+.metric-hint{font-size:11px;color:#888;margin-top:5px}
+.mv-red .metric-value{color:#dc2626}.mv-amber .metric-value{color:#d97706}.mv-green .metric-value{color:#16a34a}.mv-blue .metric-value{color:#185FA5}
+.dash-layout{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:#fff;border:1px solid #e8e8e0;border-radius:10px;overflow:hidden}
+.enroll-item{padding:10px 14px;border-bottom:1px solid #f0f0e8}
+.enroll-item:last-child{border-bottom:none}
+.enroll-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;font-size:12px}
+.prog-track{height:5px;background:#f0f0e8;border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;border-radius:3px}
+.af-item{display:flex;gap:10px;padding:9px 14px;border-bottom:1px solid #f0f0e8;align-items:flex-start;cursor:pointer}
+.af-item:hover{background:#f9f9f6}
+.af-item:last-child{border-bottom:none}
+.af-dot{width:7px;height:7px;border-radius:50%;margin-top:4px;flex-shrink:0}
+.af-title{font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.af-meta{font-size:11px;color:#888;margin-top:1px}
+.badge{display:inline-flex;align-items:center;font-size:10px;font-weight:600;padding:2px 7px;border-radius:10px;white-space:nowrap}
+.bs-complete{background:#dcfce7;color:#14532d}.bs-pending{background:#fef9c3;color:#713f12}.bs-overdue{background:#fee2e2;color:#7f1d1d}.bs-inprog{background:#dbeafe;color:#1e3a8a}.bs-scheduled{background:#ede9fe;color:#3730a3}.bs-cancelled{background:#f3f4f6;color:#374151}
+.filter-bar{display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.filter-count{margin-left:auto;font-size:11px;color:#888}
+table{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
+th{text-align:left;padding:8px 10px;font-size:10px;font-weight:600;color:#888;border-bottom:1px solid #e8e8e0;background:#f9f9f6;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+td{padding:8px 10px;border-bottom:1px solid #f0f0e8;vertical-align:middle;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:#f9f9f6;cursor:pointer}
+tr.od-row td:first-child{border-left:2px solid #dc2626}
+.tag{display:inline-flex;font-size:10px;padding:2px 7px;border-radius:8px;background:#dbeafe;color:#1e3a8a;font-weight:500}
+.kanban-board{display:flex;gap:12px;overflow-x:auto;padding-bottom:4px;align-items:flex-start}
+.kan-col{min-width:210px;width:210px;flex-shrink:0;background:#f9f9f6;border-radius:10px;border:1px solid #e8e8e0}
+.kan-col-hdr{padding:9px 12px;border-bottom:1px solid #e8e8e0;display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:600}
+.kan-col-count{font-size:11px;color:#888;background:#fff;border-radius:8px;padding:1px 6px;border:1px solid #e8e8e0}
+.kan-body{padding:8px;min-height:80px}
+.kan-card{background:#fff;border:1px solid #e8e8e0;border-radius:8px;padding:10px;margin-bottom:7px;cursor:grab}
+.kan-card:hover{border-color:#378ADD}
+.kan-card.dragging{opacity:.4}
+.kan-card-type{font-size:10px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.3px;margin-bottom:4px}
+.kan-card-title{font-size:12px;font-weight:600;margin-bottom:5px;line-height:1.3}
+.kan-card-meta{font-size:11px;color:#888;line-height:1.5}
+.kan-card-footer{display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:7px;border-top:1px solid #f0f0e8}
+.initials{font-size:10px;font-weight:600;width:22px;height:22px;border-radius:50%;background:#dbeafe;color:#1e3a8a;display:inline-flex;align-items:center;justify-content:center}
+.drop-zone{border:2px dashed #93c5fd;border-radius:8px;padding:16px;text-align:center;font-size:11px;color:#888;display:none;margin-top:4px}
+.kan-col.drag-over .drop-zone{display:block}
+.cal-nav{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.cal-title{font-size:13px;font-weight:600;flex:1;text-align:center}
+.cal-grid{border:1px solid #e8e8e0;border-radius:10px;overflow:hidden;min-width:560px}
+.cal-hdr-row{display:grid;grid-template-columns:64px repeat(7,1fr);background:#f9f9f6;border-bottom:1px solid #e8e8e0}
+.cal-hdr-cell{padding:7px 4px;font-size:11px;font-weight:600;text-align:center;border-right:1px solid #e8e8e0;color:#888}
+.cal-hdr-cell:last-child{border-right:none}
+.cal-hdr-cell.today-col{color:#185FA5;background:#eff6ff}
+.cal-body-row{display:grid;grid-template-columns:64px repeat(7,1fr);border-bottom:1px solid #e8e8e0}
+.cal-body-row:last-child{border-bottom:none}
+.cal-row-label{padding:6px 8px;font-size:10px;font-weight:600;color:#888;text-transform:uppercase;background:#f9f9f6;border-right:1px solid #e8e8e0;display:flex;align-items:flex-start}
+.cal-cell{padding:4px 3px;min-height:52px;border-right:1px solid #f0f0e8;background:#fff}
+.cal-cell:last-child{border-right:none}
+.cal-cell.today-col{background:#f0f7ff}
+.cal-event{font-size:10px;padding:2px 5px;border-radius:3px;margin-bottom:2px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+.ce-complete{background:#dcfce7;color:#14532d}.ce-overdue{background:#fee2e2;color:#7f1d1d}.ce-scheduled{background:#ede9fe;color:#3730a3}.ce-inprog{background:#dbeafe;color:#1e3a8a}.ce-pending{background:#fef9c3;color:#713f12}
+.gantt-container{border:1px solid #e8e8e0;border-radius:10px;overflow:hidden;min-width:680px}
+.gantt-hdr{display:flex;background:#f9f9f6;border-bottom:1px solid #e8e8e0}
+.gantt-label-hdr{width:195px;flex-shrink:0;padding:8px 12px;font-size:10px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.3px;border-right:1px solid #e8e8e0}
+.gantt-days{flex:1;display:flex}
+.gantt-day{flex:1;text-align:center;font-size:10px;color:#888;padding:8px 2px;border-right:1px solid #e8e8e0}
+.gantt-day:last-child{border-right:none}
+.gantt-day.today-day{color:#185FA5;font-weight:600;background:#eff6ff}
+.gantt-row{display:flex;border-bottom:1px solid #f0f0e8;min-height:34px}
+.gantt-row:last-child{border-bottom:none}
+.gantt-row-label{width:195px;flex-shrink:0;padding:6px 12px;border-right:1px solid #e8e8e0;display:flex;flex-direction:column;justify-content:center;background:#fff;cursor:pointer}
+.gantt-row-label:hover{background:#f9f9f6}
+.grl-name{font-size:11px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grl-sub{font-size:10px;color:#888;margin-top:1px}
+.gantt-track{flex:1;position:relative;background:#fff}
+.gantt-today-line{position:absolute;top:0;bottom:0;width:1px;background:#378ADD;opacity:.5;pointer-events:none}
+.gantt-bar{position:absolute;height:16px;top:9px;border-radius:3px;cursor:pointer;font-size:9px;color:#fff;display:flex;align-items:center;padding:0 5px;overflow:hidden;white-space:nowrap;font-weight:600}
+.gantt-bar:hover{opacity:.8}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:100;display:flex;align-items:center;justify-content:center}
+.modal{background:#fff;border-radius:12px;border:1px solid #e8e8e0;width:520px;max-height:90vh;overflow-y:auto;box-shadow:0 4px 24px rgba(0,0,0,.12)}
+.modal-hdr{padding:14px 18px;border-bottom:1px solid #e8e8e0;display:flex;align-items:center;justify-content:space-between}
+.modal-hdr-title{font-size:14px;font-weight:600}
+.modal-body{padding:18px}
+.modal-footer{padding:12px 18px;border-top:1px solid #e8e8e0;display:flex;justify-content:flex-end;gap:8px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-label{font-size:10px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.3px;display:block;margin-bottom:4px}
+.form-control{width:100%;font-size:12px;border:1px solid #e8e8e0;border-radius:6px;padding:6px 9px;background:#f9f9f6;color:#1a1a1a;font-family:inherit;outline:none}
+.form-control:focus{border-color:#378ADD}
+.detail-row{display:flex;gap:14px;margin-bottom:10px;font-size:12px}
+.detail-lbl{font-size:10px;font-weight:600;color:#888;text-transform:uppercase;min-width:110px;padding-top:1px}
+.comment-area{background:#f9f9f6;border-radius:6px;padding:10px 12px;font-size:12px;color:#555;line-height:1.6;margin-top:4px}
+.alert-banner{background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:9px 14px;font-size:12px;color:#78350f;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.section-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.section-title{font-size:12px;font-weight:600}
+.link-action{font-size:11px;color:#185FA5;cursor:pointer}
+.link-action:hover{text-decoration:underline}
+.empty-state{padding:32px;text-align:center;color:#888;font-size:12px}
+.toast-container{position:fixed;bottom:16px;right:16px;z-index:200}
+.toast{background:#fff;border:1px solid #e8e8e0;border-radius:8px;padding:9px 14px;font-size:12px;display:flex;align-items:center;gap:8px;margin-top:6px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.toast-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+@media(max-width:768px){
+  .sidebar{width:180px}
+  .metrics{grid-template-columns:repeat(2,1fr)}
+  .dash-layout{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="app" id="app-root">
+  <nav class="sidebar" id="sidebar"></nav>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content" id="content"></main>
+  </div>
+</div>
+
+<div id="modal-host"></div>
+<div class="toast-container" id="toast-host"></div>
+
+<script>
+// ============================================================
+//  CUSTOMISE YOUR TRACKER HERE — Change anything in this block
+// ============================================================
+
+const APP_NAME    = "TrialTrack Pro";          // ← Change app name
+const APP_TAGLINE = "Clinical Operations Platform"; // ← Change tagline
+const YOUR_NAME   = "YOUR NAME HERE";          // ← Change your name
+const YOUR_ROLE   = "Clinical Research Associate"; // ← Change your job title
+const YOUR_INITIALS = "CRA";                   // ← Change your initials (2-3 letters)
+
+// ← Add or remove study names inside the square brackets
+const STUDIES = [
+  'Study-Alpha','Study-Beta','Study-Gamma','Study-Delta',
+  'Study-Epsilon','Study-Zeta','Study-Eta','Study-Theta'
+];
+
+// ← Add or remove site names
+const SITES = [
+  'Site 101 – New York','Site 102 – London','Site 103 – Berlin',
+  'Site 104 – Tokyo','Site 105 – Sydney','Site 106 – Toronto'
+];
+
+// ← Add or remove team member names
+const OWNERS = [
+  'Dr. A. Sharma','Dr. B. Müller','C. Okafor','D. Chen',
+  'E. Kowalski','F. Yamamoto','G. Santos','H. Patel'
+];
+
+const TYPES = [
+  'Monitoring Visit','Source Data Verification','Interim Report','Final Report',
+  'Dosing / IP Accountability','Subject Enrollment','Subject Status Review',
+  'Kit Reconciliation','Regulatory Notification','Protocol Deviation',
+  'SAE Notification','Action Item','Site Initiation Visit','Close-Out Visit'
+];
+const STATUSES   = ['Scheduled','In Progress','Pending','Complete','Overdue','Cancelled'];
+const REGIONS    = ['North America','Europe','Asia-Pacific','Latin America'];
+const PHASES     = ['Phase I','Phase II','Phase III','Phase IV'];
+const PRIORITIES = ['Critical','High','Medium','Low'];
+
+// ============================================================
+//  DATA — Your sample activities (edit or delete as needed)
+// ============================================================
+
+const TODAY = new Date(); TODAY.setHours(0,0,0,0);
+const fd = d => d instanceof Date ? d.toISOString().split('T')[0] : d;
+const dOff = n => { const d=new Date(TODAY); d.setDate(d.getDate()+n); return fd(d); };
+const daysBetween = (a,b) => Math.round((new Date(b)-new Date(a))/86400000);
+
+let records = [
+  {id:1,study:'Study-Alpha',site:'Site 101 – New York',subject:'SC-001',type:'Monitoring Visit',phase:'Phase III',region:'North America',due:dOff(-6),completed:dOff(-7),owner:'Dr. A. Sharma',status:'Complete',priority:'High',comments:'SDV completed. All queries resolved. Next visit in 8 weeks.'},
+  {id:2,study:'Study-Alpha',site:'Site 102 – London',subject:'SC-002',type:'Source Data Verification',phase:'Phase III',region:'Europe',due:dOff(-3),completed:'',owner:'C. Okafor',status:'Overdue',priority:'Critical',comments:'Site not accessible. Escalate to site manager.'},
+  {id:3,study:'Study-Beta',site:'Site 103 – Berlin',subject:'SC-010',type:'Interim Report',phase:'Phase II',region:'Europe',due:dOff(4),completed:'',owner:'Dr. B. Müller',status:'In Progress',priority:'High',comments:'Draft v3 under medical review.'},
+  {id:4,study:'Study-Beta',site:'Site 101 – New York',subject:'SC-011',type:'Subject Enrollment',phase:'Phase II',region:'North America',due:dOff(1),completed:'',owner:'G. Santos',status:'Scheduled',priority:'Medium',comments:'Screening visit confirmed. Lab kits dispatched.'},
+  {id:5,study:'Study-Gamma',site:'Site 104 – Tokyo',subject:'SC-020',type:'Kit Reconciliation',phase:'Phase III',region:'Asia-Pacific',due:dOff(-8),completed:'',owner:'F. Yamamoto',status:'Overdue',priority:'Critical',comments:'3 kits unaccounted. Inventory log submitted.'},
+  {id:6,study:'Study-Alpha',site:'Site 103 – Berlin',subject:'SC-003',type:'Dosing / IP Accountability',phase:'Phase III',region:'Europe',due:dOff(0),completed:'',owner:'Dr. A. Sharma',status:'Pending',priority:'High',comments:'Dose 4 administration. Subject confirmed.'},
+  {id:7,study:'Study-Beta',site:'Site 102 – London',subject:'SC-012',type:'SAE Notification',phase:'Phase II',region:'Europe',due:dOff(-2),completed:dOff(-2),owner:'Dr. B. Müller',status:'Complete',priority:'Critical',comments:'SAE reported to IRB within 24h. Case closed.'},
+  {id:8,study:'Study-Gamma',site:'Site 101 – New York',subject:'SC-021',type:'Protocol Deviation',phase:'Phase III',region:'North America',due:dOff(-4),completed:'',owner:'H. Patel',status:'Overdue',priority:'High',comments:'Missed visit window. CAPA plan submitted.'},
+  {id:9,study:'Study-Alpha',site:'Site 104 – Tokyo',subject:'SC-004',type:'Final Report',phase:'Phase III',region:'Asia-Pacific',due:dOff(16),completed:'',owner:'C. Okafor',status:'Scheduled',priority:'Medium',comments:'Data lock done. Report drafting in progress.'},
+  {id:10,study:'Study-Delta',site:'Site 105 – Sydney',subject:'SC-030',type:'Regulatory Notification',phase:'Phase IV',region:'Asia-Pacific',due:dOff(3),completed:'',owner:'D. Chen',status:'Scheduled',priority:'Medium',comments:'Annual IRB renewal notification due.'},
+];
+let nextId = 11;
+
+const ENROLL = {
+  'Study-Alpha':{n:14,target:24},'Study-Beta':{n:11,target:20},'Study-Gamma':{n:9,target:18},
+  'Study-Delta':{n:5,target:12},'Study-Epsilon':{n:3,target:30},'Study-Zeta':{n:7,target:10},
+  'Study-Eta':{n:4,target:8},'Study-Theta':{n:2,target:15},
+};
+
+// ============================================================
+//  INTERNAL LOGIC — No need to change below this line
+// ============================================================
+
+const STATUS_COLOR = {Complete:'#16a34a','In Progress':'#185FA5',Scheduled:'#7c3aed',Pending:'#d97706',Overdue:'#dc2626',Cancelled:'#888'};
+const BADGE_CLASS  = {Complete:'bs-complete','In Progress':'bs-inprog',Scheduled:'bs-scheduled',Pending:'bs-pending',Overdue:'bs-overdue',Cancelled:'bs-cancelled'};
+const CAL_CLASS    = {Complete:'ce-complete','In Progress':'ce-inprog',Scheduled:'ce-scheduled',Pending:'ce-pending',Overdue:'ce-overdue',Cancelled:'ce-overdue'};
+const PCOLOR       = {Critical:'#991b1b',High:'#92400e',Medium:'#1d4ed8',Low:'#166534'};
+const TYPE_GROUP   = {
+  monitoring:['Monitoring Visit','Source Data Verification','Site Initiation Visit','Close-Out Visit'],
+  reports:['Interim Report','Final Report'],
+  enrollment:['Subject Enrollment','Subject Status Review'],
+  dosing:['Dosing / IP Accountability','Kit Reconciliation'],
+  notifications:['Regulatory Notification','SAE Notification','Protocol Deviation'],
+  actions:['Action Item'],
+};
+
+let ST = {nav:'dashboard',view:'table',fStudy:'',fSite:'',fStatus:'',fType:'',fPriority:'',fRegion:'',search:'',calOffset:0,editId:null,dragId:null};
+
+function filtered(){
+  const n=ST.nav;
+  let d = n==='overdue' ? records.filter(r=>r.status==='Overdue') :
+          TYPE_GROUP[n] ? records.filter(r=>TYPE_GROUP[n].includes(r.type)) : records;
+  if(ST.fStudy)    d=d.filter(r=>r.study===ST.fStudy);
+  if(ST.fSite)     d=d.filter(r=>r.site===ST.fSite);
+  if(ST.fStatus)   d=d.filter(r=>r.status===ST.fStatus);
+  if(ST.fType)     d=d.filter(r=>r.type===ST.fType);
+  if(ST.fPriority) d=d.filter(r=>r.priority===ST.fPriority);
+  if(ST.fRegion)   d=d.filter(r=>r.region===ST.fRegion);
+  if(ST.search)    d=d.filter(r=>Object.values(r).join(' ').toLowerCase().includes(ST.search));
+  return d;
+}
+
+const NAV = [
+  {id:'dashboard',label:'Dashboard',dot:'blue'},
+  {id:'monitoring',label:'Monitoring & SDV',dot:'blue'},
+  {id:'reports',label:'Reports',dot:'purple'},
+  {id:'enrollment',label:'Enrollment',dot:'teal'},
+  {id:'dosing',label:'Dosing & Kits',dot:'green'},
+  {id:'notifications',label:'Notifications',dot:'amber'},
+  {id:'actions',label:'Action Items',dot:''},
+  {id:'overdue',label:'Overdue Tasks',dot:'red'},
+  {id:'all',label:'All Activities',dot:''},
+];
+
+function overdueFor(navId){
+  if(navId==='overdue') return records.filter(r=>r.status==='Overdue').length;
+  if(TYPE_GROUP[navId]) return records.filter(r=>TYPE_GROUP[navId].includes(r.type)&&r.status==='Overdue').length;
+  return 0;
+}
+
+function goNav(id){ ST.nav=id; ST.view='table'; render(); }
+
+function render(){
+  // Sidebar
+  document.getElementById('sidebar').innerHTML=`
+    <div class="sb-brand"><div class="sb-brand-name">${APP_NAME}</div><div class="sb-brand-tag">${APP_TAGLINE}</div></div>
+    <div class="sb-user">
+      <div class="avatar">${YOUR_INITIALS}</div>
+      <div><div class="sb-user-name">${YOUR_NAME}</div><div class="sb-user-role">${YOUR_ROLE}</div></div>
+    </div>
+    <div class="sb-section-label">Workspace</div>
+    ${NAV.map(n=>{const oc=overdueFor(n.id);return`<div class="nav-link ${ST.nav===n.id?'active':''}" onclick="goNav('${n.id}')"><div class="nav-dot ${n.dot}"></div><span>${n.label}</span>${oc>0?`<span class="nav-pill">${oc}</span>`:''}</div>`;}).join('')}
+    <div class="sb-footer">
+      <button class="btn btn-primary" onclick="openAdd()">+ New Activity</button>
+      <button class="btn" onclick="exportCSV()">Export CSV</button>
+    </div>`;
+
+  // Topbar
+  const showViews = ST.nav!=='dashboard';
+  document.getElementById('topbar').innerHTML=`
+    <div class="page-title">${NAV.find(x=>x.id===ST.nav)?.label||'Dashboard'}</div>
+    <div class="search-wrap">
+      <svg class="search-icon" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="6" r="4"/><path d="M10 10l2 2"/></svg>
+      <input class="search-input" placeholder="Search…" value="${ST.search}" oninput="ST.search=this.value.toLowerCase();render()">
+    </div>
+    <select onchange="ST.fStudy=this.value;render()"><option value="">All studies</option>${STUDIES.map(s=>`<option ${ST.fStudy===s?'selected':''}>${s}</option>`).join('')}</select>
+    <select onchange="ST.fSite=this.value;render()"><option value="">All sites</option>${SITES.map(s=>`<option ${ST.fSite===s?'selected':''}>${s.split('–')[0].trim()}</option>`).join('')}</select>
+    ${showViews?`<div class="view-tabs">${[['table','Table'],['kanban','Kanban'],['calendar','Calendar'],['gantt','Gantt']].map(([v,l])=>`<button class="vtab ${ST.view===v?'active':''}" onclick="ST.view='${v}';render()">${l}</button>`).join('')}</div>`:''}`;
+
+  // Content
+  const c=document.getElementById('content');
+  if(ST.nav==='dashboard'){ c.innerHTML=buildDashboard(); return; }
+  const data=filtered();
+  if(ST.view==='table')    c.innerHTML=buildTable(data);
+  else if(ST.view==='kanban')   c.innerHTML=buildKanban(data);
+  else if(ST.view==='calendar') c.innerHTML=buildCalendar(data);
+  else if(ST.view==='gantt')    c.innerHTML=buildGantt(data);
+}
+
+function buildDashboard(){
+  const all=records;
+  const overdue=all.filter(r=>r.status==='Overdue');
+  const complete=all.filter(r=>r.status==='Complete');
+  const active=all.filter(r=>r.status==='In Progress'||r.status==='Pending');
+  const dueToday=all.filter(r=>r.due===fd(TODAY)&&r.status!=='Complete');
+  const recent=[...all].sort((a,b)=>b.id-a.id).slice(0,7);
+  return `
+  ${overdue.length>0?`<div class="alert-banner"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#d97706" stroke-width="1.5"><path d="M7 1L13 12H1z"/><path d="M7 5v3M7 10v.5"/></svg>${overdue.length} activities are overdue. Review escalation list below.</div>`:''}
+  <div class="metrics">
+    <div class="metric mv-red" onclick="goNav('overdue')"><div class="metric-label">Overdue</div><div class="metric-value">${overdue.length}</div><div class="metric-hint">Need escalation</div></div>
+    <div class="metric mv-amber"><div class="metric-label">Due today</div><div class="metric-value">${dueToday.length}</div><div class="metric-hint">Immediate action</div></div>
+    <div class="metric mv-green"><div class="metric-label">Completed</div><div class="metric-value">${complete.length}</div><div class="metric-hint">This cycle</div></div>
+    <div class="metric mv-blue" onclick="goNav('all')"><div class="metric-label">Active tasks</div><div class="metric-value">${active.length}</div><div class="metric-hint">In progress / pending</div></div>
+  </div>
+  <div class="dash-layout">
+    <div>
+      <div class="section-row"><div class="section-title">Study enrollment</div><span class="link-action" onclick="goNav('enrollment')">View all</span></div>
+      <div class="card" style="margin-bottom:16px">
+        ${STUDIES.map(s=>{const e=ENROLL[s]||{n:0,target:10};const pct=Math.round(e.n/e.target*100);const col=pct>=100?'#16a34a':pct>=60?'#185FA5':'#d97706';return`<div class="enroll-item"><div class="enroll-row"><span style="font-weight:600">${s}</span><span style="color:#888">${e.n}/${e.target} &nbsp;<strong style="color:${col}">${pct}%</strong></span></div><div class="prog-track"><div class="prog-fill" style="width:${pct}%;background:${col}"></div></div></div>`;}).join('')}
+      </div>
+      <div class="section-row"><div class="section-title">Activity summary</div></div>
+      <div class="card">
+        ${[['Monitoring & SDV','monitoring'],['Enrollment','enrollment'],['Dosing & Kits','dosing'],['Reports','reports'],['Notifications','notifications'],['Action Items','actions']].map(([l,k])=>{const g=TYPE_GROUP[k]||[];const cnt=records.filter(r=>g.includes(r.type)).length;const ov=records.filter(r=>g.includes(r.type)&&r.status==='Overdue').length;return`<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 14px;border-bottom:1px solid #f0f0e8;font-size:12px;cursor:pointer" onclick="goNav('${k}')"><span style="color:#555">${l}</span><span style="display:flex;align-items:center;gap:7px"><span style="font-weight:600">${cnt}</span>${ov>0?`<span class="badge bs-overdue">${ov} overdue</span>`:'<span style="color:#aaa;font-size:11px">On track</span>'}</span></div>`;}).join('')}
+      </div>
+    </div>
+    <div>
+      <div class="section-row"><div class="section-title">Escalation list — overdue</div><span class="link-action" onclick="goNav('overdue')">View all</span></div>
+      <div class="card" style="margin-bottom:16px">
+        ${overdue.length===0?`<div class="empty-state">No overdue items — all on track.</div>`:overdue.slice(0,6).map(r=>`<div class="af-item" onclick="openDetail(${r.id})"><div class="af-dot" style="background:#dc2626"></div><div style="min-width:0;flex:1"><div class="af-title">${r.type} — ${r.subject}</div><div class="af-meta">${r.study} · Due <span style="color:#dc2626">${r.due}</span> · ${r.owner}</div></div><span class="badge bs-overdue">${r.priority}</span></div>`).join('')}
+      </div>
+      <div class="section-row"><div class="section-title">Recent activity log</div></div>
+      <div class="card">
+        ${recent.map(r=>`<div class="af-item" onclick="openDetail(${r.id})"><div class="af-dot" style="background:${STATUS_COLOR[r.status]}"></div><div class="af-body"><div class="af-title">${r.type} — ${r.subject}</div><div class="af-meta">${r.study} · <span class="badge ${BADGE_CLASS[r.status]}" style="font-size:9px">${r.status}</span></div></div></div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+function buildTable(data){
+  return `<div class="filter-bar">
+    <select onchange="ST.fStatus=this.value;render()"><option value="">All statuses</option>${STATUSES.map(s=>`<option ${ST.fStatus===s?'selected':''}>${s}</option>`).join('')}</select>
+    <select onchange="ST.fPriority=this.value;render()"><option value="">All priorities</option>${PRIORITIES.map(p=>`<option ${ST.fPriority===p?'selected':''}>${p}</option>`).join('')}</select>
+    <select onchange="ST.fRegion=this.value;render()"><option value="">All regions</option>${REGIONS.map(r=>`<option ${ST.fRegion===r?'selected':''}>${r}</option>`).join('')}</select>
+    <select onchange="ST.fType=this.value;render()"><option value="">All types</option>${TYPES.map(t=>`<option ${ST.fType===t?'selected':''}>${t}</option>`).join('')}</select>
+    <span class="filter-count">${data.length} record${data.length!==1?'s':''}</span>
+  </div>
+  <div class="card"><div style="overflow-x:auto"><table>
+    <thead><tr><th style="width:10%">Study</th><th style="width:10%">Site</th><th style="width:7%">Subject</th><th style="width:15%">Type</th><th style="width:7%">Priority</th><th style="width:8%">Due</th><th style="width:8%">Completed</th><th style="width:10%">Owner</th><th style="width:9%">Status</th><th style="width:11%">Actions</th></tr></thead>
+    <tbody>
+    ${data.length===0?`<tr><td colspan="10"><div class="empty-state">No records match filters.</div></td></tr>`:''}
+    ${data.map(r=>`<tr class="${r.status==='Overdue'?'od-row':''}" onclick="openDetail(${r.id})">
+      <td style="font-weight:600">${r.study}</td>
+      <td style="color:#888">${r.site.split('–')[0].trim()}</td>
+      <td>${r.subject}</td>
+      <td><span class="tag">${r.type}</span></td>
+      <td><span style="font-size:11px;font-weight:600;color:${PCOLOR[r.priority]||'#888'}">${r.priority}</span></td>
+      <td style="color:${r.status==='Overdue'?'#dc2626':''};font-weight:${r.status==='Overdue'?'600':''}">${r.due}</td>
+      <td style="color:#888">${r.completed||'—'}</td>
+      <td>${r.owner.replace('Dr. ','')}</td>
+      <td><span class="badge ${BADGE_CLASS[r.status]}">${r.status}</span></td>
+      <td onclick="event.stopPropagation()"><button class="btn btn-sm" onclick="openEdit(${r.id})">Edit</button> <button class="btn btn-sm btn-danger" onclick="delRec(${r.id})">Del</button></td>
+    </tr>`).join('')}
+    </tbody>
+  </table></div></div>`;
+}
+
+function buildKanban(data){
+  const cols=[{s:'Scheduled',c:'#7c3aed'},{s:'In Progress',c:'#185FA5'},{s:'Pending',c:'#d97706'},{s:'Complete',c:'#16a34a'},{s:'Overdue',c:'#dc2626'},{s:'Cancelled',c:'#888'}];
+  const ini=name=>name.split(' ').filter(w=>w.length>1&&w!=='Dr.').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  return `<div class="kanban-board">${cols.map(col=>{
+    const cards=data.filter(r=>r.status===col.s);
+    const cid='kc_'+col.s.replace(/\s/g,'_');
+    return `<div class="kan-col" id="${cid}" data-status="${col.s}"
+      ondragover="event.preventDefault();document.getElementById('${cid}').classList.add('drag-over')"
+      ondragleave="document.getElementById('${cid}').classList.remove('drag-over')"
+      ondrop="dropKan(event,'${col.s}')">
+      <div class="kan-col-hdr"><span style="display:flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:50%;background:${col.c};display:inline-block"></span>${col.s}</span><span class="kan-col-count">${cards.length}</span></div>
+      <div class="kan-body">
+        ${cards.map(r=>`<div class="kan-card" draggable="true" data-id="${r.id}"
+          ondragstart="ST.dragId=${r.id};this.classList.add('dragging')"
+          ondragend="this.classList.remove('dragging')"
+          onclick="openDetail(${r.id})">
+          <div class="kan-card-type">${r.type}</div>
+          <div class="kan-card-title">${r.subject} — ${r.study}</div>
+          <div class="kan-card-meta">${r.site.split('–')[0].trim()} · Due ${r.due}</div>
+          <div class="kan-card-footer"><span style="font-size:11px;color:#888">${r.phase}</span><span class="initials" title="${r.owner}">${ini(r.owner)}</span></div>
+        </div>`).join('')}
+        <div class="drop-zone">Drop here</div>
+      </div>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+function dropKan(e,status){
+  e.preventDefault();
+  const id=ST.dragId; if(!id) return;
+  const r=records.find(x=>x.id===id);
+  if(r){ r.status=status; if(status==='Complete'&&!r.completed) r.completed=fd(TODAY); }
+  ST.dragId=null;
+  document.querySelectorAll('.kan-col').forEach(c=>c.classList.remove('drag-over'));
+  toast('Moved to '+status,'#16a34a');
+  render();
+}
+
+function buildCalendar(data){
+  const wStart=new Date(TODAY);
+  wStart.setDate(wStart.getDate()-wStart.getDay()+1+(ST.calOffset*7));
+  const days=Array.from({length:7},(_,i)=>{const d=new Date(wStart);d.setDate(d.getDate()+i);return d;});
+  const dayLabels=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const isToday=d=>fd(d)===fd(TODAY);
+  return `<div class="cal-nav">
+    <button class="btn btn-sm" onclick="ST.calOffset--;render()">&#8592; Prev</button>
+    <div class="cal-title">${wStart.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</div>
+    <button class="btn btn-sm" onclick="ST.calOffset=0;render()">Today</button>
+    <button class="btn btn-sm" onclick="ST.calOffset++;render()">Next &#8594;</button>
+  </div>
+  <div style="overflow-x:auto"><div class="cal-grid">
+    <div class="cal-hdr-row">
+      <div class="cal-hdr-cell" style="background:#f9f9f6"></div>
+      ${days.map((d,i)=>`<div class="cal-hdr-cell ${isToday(d)?'today-col':''}"><div style="font-weight:700;font-size:13px">${d.getDate()}</div><div>${dayLabels[i]}</div></div>`).join('')}
+    </div>
+    <div class="cal-body-row">
+      <div class="cal-row-label">Due</div>
+      ${days.map(d=>`<div class="cal-cell ${isToday(d)?'today-col':''}">${data.filter(r=>r.due===fd(d)).map(r=>`<div class="cal-event ${CAL_CLASS[r.status]||''}" onclick="openDetail(${r.id})" title="${r.type}: ${r.subject}">${r.subject}</div>`).join('')}</div>`).join('')}
+    </div>
+    <div class="cal-body-row">
+      <div class="cal-row-label">Done</div>
+      ${days.map(d=>`<div class="cal-cell ${isToday(d)?'today-col':''}">${data.filter(r=>r.completed===fd(d)).map(r=>`<div class="cal-event ce-complete" onclick="openDetail(${r.id})">${r.subject}</div>`).join('')}</div>`).join('')}
+    </div>
+  </div></div>`;
+}
+
+function buildGantt(data){
+  const totalDays=21,startOff=-4;
+  const days=Array.from({length:totalDays},(_,i)=>{const d=new Date(TODAY);d.setDate(d.getDate()+startOff+i);return d;});
+  const todayPct=((4/totalDays)*100).toFixed(2);
+  const barLeft=s=>{const diff=daysBetween(fd(days[0]),s);return Math.max(0,Math.min(diff/totalDays*100,96));};
+  return `<div style="overflow-x:auto"><div class="gantt-container">
+    <div class="gantt-hdr">
+      <div class="gantt-label-hdr">Activity</div>
+      <div class="gantt-days">${days.map(d=>`<div class="gantt-day ${fd(d)===fd(TODAY)?'today-day':''}" style="min-width:${100/totalDays}%">${d.getDate()}<br><span style="font-size:9px;opacity:.7">${d.toLocaleDateString('en-GB',{month:'short'})}</span></div>`).join('')}</div>
+    </div>
+    ${(data.length===0?records.slice(0,1):data).slice(0,20).map(r=>`<div class="gantt-row">
+      <div class="gantt-row-label" onclick="openDetail(${r.id})">
+        <div class="grl-name" title="${r.type}">${r.subject} — ${r.type.split(' ').slice(0,2).join(' ')}</div>
+        <div class="grl-sub">${r.study}</div>
+      </div>
+      <div class="gantt-track">
+        <div class="gantt-today-line" style="left:${todayPct}%"></div>
+        <div class="gantt-bar" style="left:${Math.max(0,barLeft(r.due)-2).toFixed(1)}%;width:5%;min-width:28px;background:${STATUS_COLOR[r.status]||'#888'}" onclick="openDetail(${r.id})" title="${r.status} · Due ${r.due}">${r.status.slice(0,4)}</div>
+      </div>
+    </div>`).join('')}
+  </div></div>`;
+}
+
+function formHTML(r){
+  const sel=(id,opts,cur)=>`<select class="form-control" id="f_${id}">${opts.map(o=>`<option ${cur===o?'selected':''}>${o}</option>`).join('')}</select>`;
+  const inp=(id,val,type,ph)=>`<input class="form-control" id="f_${id}" type="${type||'text'}" value="${val||''}" placeholder="${ph||''}">`;
+  return `<div class="form-grid" style="gap:12px">
+    <div><label class="form-label">Study</label>${sel('study',STUDIES,r.study)}</div>
+    <div><label class="form-label">Site</label>${sel('site',SITES,r.site)}</div>
+    <div><label class="form-label">Subject ID</label>${inp('subject',r.subject,'text','e.g. SC-001')}</div>
+    <div><label class="form-label">Activity type</label>${sel('type',TYPES,r.type)}</div>
+    <div><label class="form-label">Phase</label>${sel('phase',PHASES,r.phase)}</div>
+    <div><label class="form-label">Region</label>${sel('region',REGIONS,r.region)}</div>
+    <div><label class="form-label">Due date</label>${inp('due',r.due||dOff(7),'date')}</div>
+    <div><label class="form-label">Completion date</label>${inp('completed',r.completed,'date')}</div>
+    <div><label class="form-label">Owner / CRA</label>${sel('owner',OWNERS,r.owner)}</div>
+    <div><label class="form-label">Status</label>${sel('status',STATUSES,r.status)}</div>
+    <div style="grid-column:1/-1"><label class="form-label">Priority</label>${sel('priority',PRIORITIES,r.priority)}</div>
+    <div style="grid-column:1/-1"><label class="form-label">Comments</label><textarea class="form-control" id="f_comments" rows="3" style="resize:vertical">${r.comments||''}</textarea></div>
+  </div>`;
+}
+
+function g(id){ return document.getElementById(id); }
+
+function openDetail(id){
+  const r=records.find(x=>x.id===id); if(!r)return;
+  showModal('Activity detail',`
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:14px">
+      <span class="badge ${BADGE_CLASS[r.status]}" style="font-size:11px;padding:3px 10px">${r.status}</span>
+      <span class="tag">${r.type}</span>
+      <span style="font-size:11px;font-weight:600;color:${PCOLOR[r.priority]}">${r.priority}</span>
+    </div>
+    <div class="detail-row"><span class="detail-lbl">Study</span><span style="font-weight:600">${r.study}</span></div>
+    <div class="detail-row"><span class="detail-lbl">Phase</span><span>${r.phase}</span></div>
+    <div class="detail-row"><span class="detail-lbl">Region</span><span>${r.region}</span></div>
+    <div class="detail-row"><span class="detail-lbl">Site</span><span>${r.site}</span></div>
+    <div class="detail-row"><span class="detail-lbl">Subject ID</span><span>${r.subject}</span></div>
+    <div class="detail-row"><span class="detail-lbl">Owner / CRA</span><span>${r.owner}</span></div>
+    <div class="detail-row"><span class="detail-lbl">Due date</span><span style="color:${r.status==='Overdue'?'#dc2626':''};font-weight:${r.status==='Overdue'?'600':''}">${r.due}</span></div>
+    <div class="detail-row"><span class="detail-lbl">Completed</span><span>${r.completed||'Not yet completed'}</span></div>
+    <div style="margin-top:6px"><div class="detail-lbl" style="margin-bottom:6px">Comments</div><div class="comment-area">${r.comments||'No comments.'}</div></div>`,
+    `<button class="btn" onclick="closeModal()">Close</button><button class="btn btn-primary" onclick="closeModal();openEdit(${r.id})">Edit</button>`
+  );
+}
+
+function openEdit(id){
+  ST.editId=id;
+  showModal('Edit activity',formHTML(records.find(x=>x.id===id)||{}),'<button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveRec()">Update</button>');
+}
+
+function openAdd(){
+  ST.editId=null;
+  showModal('New activity',formHTML({}),'<button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveRec()">Save</button>');
+}
+
+function saveRec(){
+  const sub=g('f_subject').value.trim();
+  if(!sub){toast('Subject ID is required.','#dc2626');return;}
+  const rec={study:g('f_study').value,site:g('f_site').value,subject:sub,type:g('f_type').value,phase:g('f_phase').value,region:g('f_region').value,due:g('f_due').value,completed:g('f_completed').value,owner:g('f_owner').value,status:g('f_status').value,priority:g('f_priority').value,comments:g('f_comments').value.trim()};
+  if(ST.editId){
+    const i=records.findIndex(x=>x.id===ST.editId);
+    records[i]={...records[i],...rec};
+    toast('Activity updated.','#16a34a');
+  } else {
+    records.push({id:nextId++,...rec});
+    toast('Activity added.','#16a34a');
+  }
+  closeModal(); render();
+}
+
+function delRec(id){
+  if(!confirm('Delete this activity? Cannot be undone.'))return;
+  records=records.filter(r=>r.id!==id);
+  toast('Deleted.','#d97706');
+  closeModal(); render();
+}
+
+function exportCSV(){
+  const cols=['id','study','site','subject','type','phase','region','priority','due','completed','owner','status','comments'];
+  const rows=[cols.join(','),...records.map(r=>cols.map(k=>(r[k]||'').toString().includes(',')?`"${(r[k]||'').replace(/"/g,'""')}"`:r[k]||'').join(','))];
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([rows.join('\n')],{type:'text/csv'}));
+  a.download='trialtrack_export.csv'; a.click();
+  toast('Exported as trialtrack_export.csv','#185FA5');
+}
+
+function showModal(title,body,footer){
+  document.getElementById('modal-host').innerHTML=`
+  <div class="modal-bg" onclick="if(event.target===this)closeModal()">
+    <div class="modal">
+      <div class="modal-hdr"><div class="modal-hdr-title">${title}</div><button class="btn" style="padding:3px 8px" onclick="closeModal()">&#10005;</button></div>
+      <div class="modal-body">${body}</div>
+      <div class="modal-footer">${footer}</div>
+    </div>
+  </div>`;
+}
+function closeModal(){ document.getElementById('modal-host').innerHTML=''; }
+
+function toast(msg,color){
+  const h=document.getElementById('toast-host');
+  const t=document.createElement('div');
+  t.className='toast';
+  t.innerHTML=`<div class="toast-dot" style="background:${color||'#185FA5'}"></div><span>${msg}</span>`;
+  h.appendChild(t); setTimeout(()=>t.remove(),3000);
+}
+
+render();
+</script>
+</body>
+</html>
